@@ -485,6 +485,11 @@
       "action": "unverified",
       "timestamp": "2026-07-16T15:33:36.974204Z",
       "auto": true
+    },
+    "вул. Новики": {
+      "action": "unverified",
+      "timestamp": "2026-12-01T10:20:32.320865Z",
+      "auto": true
     }
   },
   "с. Радківці": {
@@ -1863,6 +1868,16 @@
       ],
       "target_settlement": "с. Радківці",
       "target_street": "вул. Яснозірна",
+      "auto": true,
+      "timestamp": "2026-06-26T20:12:00Z"
+    },
+    "урочище Новики, №1": {
+      "action": "move_to_settlement",
+      "target_settlements": [
+        "м. Старокостянтинів"
+      ],
+      "target_settlement": "м. Старокостянтинів",
+      "target_street": "вул. Новики",
       "auto": true,
       "timestamp": "2026-06-26T20:12:00Z"
     }
