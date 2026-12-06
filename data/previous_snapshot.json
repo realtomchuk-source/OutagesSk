@@ -1,6 +1,23 @@
 [
   {
     "settlement": "м. Старокостянтинів",
+    "type": "Аварійні",
+    "created_date": "06.12.2026",
+    "start_datetime": "06.12.202619:10",
+    "end_datetime": "07.12.202601:10",
+    "streets": [
+      "вул. Квіткова"
+    ],
+    "streets_detailed": [
+      {
+        "name": "вул. Квіткова",
+        "houses": "4"
+      }
+    ],
+    "substations": []
+  },
+  {
+    "settlement": "м. Старокостянтинів",
     "type": "Планові",
     "created_date": "02.12.2026",
     "start_datetime": "07.12.202610:00",
