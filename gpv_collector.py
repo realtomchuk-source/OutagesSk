@@ -4,7 +4,9 @@ import hashlib
 import json
 import os
 import re
+import socket
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from bs4 import BeautifulSoup
@@ -300,6 +302,11 @@ def fetch_gpv_html(url: str = SOURCE_URL) -> str:
     }
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=25) as resp:
+        content_type = (resp.headers.get("Content-Type") or "").lower()
+        if content_type and not any(ct in content_type for ct in ("text/html", "text/plain", "application/xhtml")):
+            raise urllib.error.URLError(
+                f"Неочікуваний Content-Type від hoe.com.ua: {content_type} (ймовірно техроботи)"
+            )
         raw_bytes = resp.read()
         if resp.info().get("Content-Encoding") == "gzip" or raw_bytes[:2] == b"\x1f\x8b":
             raw_bytes = gzip.decompress(raw_bytes)
@@ -578,7 +585,13 @@ def run_collector(force: bool = False, html_path: str | None = None) -> int:
         print(f"[GPV] Завантажено локальний HTML: {html_path}")
     else:
         print(f"[GPV] Запит до {SOURCE_URL} ({now_kyiv.strftime('%d.%m.%Y %H:%M:%S')})...")
-        html_content = fetch_gpv_html(SOURCE_URL)
+        try:
+            html_content = fetch_gpv_html(SOURCE_URL)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError) as exc:
+            if os.path.exists(TODAY_FILE):
+                print(f"[GPV WARN] Сайт hoe.com.ua тимчасово недоступний ({exc}). Залишаємо існуючі дані data/gpv/ без змін.")
+                return 0
+            raise
 
     blocks_by_date = parse_gpv_html(html_content, now_kyiv)
     found_dates = sorted(blocks_by_date.keys())

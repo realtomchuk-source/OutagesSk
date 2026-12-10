@@ -110,6 +110,8 @@ def update_latest_log(status, message_append=None, stage="formatter"):
             pass
     if logs:
         latest = logs[-1]
+        if status == "ok" and latest.get("status") == "warning":
+            status = "warning"
         latest["stage"] = stage
         latest["status"] = status
         latest["timestamp"] = get_kyiv_now().isoformat()

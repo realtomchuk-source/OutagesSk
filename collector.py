@@ -6,6 +6,8 @@ import traceback
 import os
 from datetime import datetime, timedelta
 
+import socket
+import urllib.error
 import urllib.request
 import urllib.parse
 from bs4 import BeautifulSoup
@@ -98,6 +100,11 @@ def fetch_shutdown_html(type_id, date_range=None):
     }
     req = urllib.request.Request(url, data=data, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
+        content_type = (resp.headers.get("Content-Type") or "").lower()
+        if content_type and not any(ct in content_type for ct in ("text/html", "text/plain", "application/xhtml")):
+            raise urllib.error.URLError(
+                f"Неочікуваний Content-Type від hoe.com.ua: {content_type} (ймовірно техроботи)"
+            )
         return resp.read().decode("utf-8", errors="replace")
 
 
@@ -936,9 +943,35 @@ try:
     })
 
 except Exception as e:
+    error_msg = str(e)
+    is_source_unavailable = False
+    if isinstance(e, urllib.error.HTTPError):
+        is_source_unavailable = e.code in (403, 405, 429) or (500 <= e.code <= 599)
+    elif isinstance(e, (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError)):
+        is_source_unavailable = True
+
+    if is_source_unavailable and os.path.exists("data/outages_snapshot.json"):
+        try:
+            with open("data/outages_snapshot.json", "r", encoding="utf-8") as f:
+                cached_records = json.load(f)
+            if isinstance(cached_records, list):
+                print(
+                    f"⚠️ [FALLBACK] Сайт hoe.com.ua тимчасово недоступний ({error_msg}). "
+                    f"Використовуємо збережений data/outages_snapshot.json ({len(cached_records)} записів)."
+                )
+                write_update_log({
+                    "timestamp": datetime.now().isoformat(),
+                    "stage": "collector",
+                    "status": "warning",
+                    "records_count": len(cached_records),
+                    "message": f"Сайт hoe.com.ua тимчасово недоступний ({error_msg}). Використано кешований snapshot ({len(cached_records)} записів)."
+                })
+                sys.exit(0)
+        except Exception as cache_err:
+            print(f"[WARN] Не вдалося прочитати кешований data/outages_snapshot.json: {cache_err}")
+
     print(f"\n❌ СТАЛАСЯ ПОМИЛКА під час збору даних: {e}")
     traceback.print_exc()
-    error_msg = str(e)
     status = "error"
     if "WebDriver" in error_msg or "Timeout" in error_msg or "http" in error_msg or "connection" in error_msg.lower():
         status = "http_error"

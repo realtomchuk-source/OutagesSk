@@ -55,6 +55,7 @@ jobs:
         run: python formatter.py
 
       - name: Run GPV Collector (Hourly Schedule Sync)
+        continue-on-error: true
         run: python gpv_collector.py
 
       - name: Check for changes
