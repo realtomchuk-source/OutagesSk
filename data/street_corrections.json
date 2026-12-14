@@ -1898,6 +1898,16 @@
       "target_street": "вул. Новики",
       "auto": true,
       "timestamp": "2026-06-26T20:12:00Z"
+    },
+    "пров. Молодіжний 2": {
+      "action": "move_to_settlement",
+      "target_settlements": [
+        "с. Березне"
+      ],
+      "target_settlement": "с. Березне",
+      "target_street": "вул. Молодіжна",
+      "auto": true,
+      "timestamp": "2026-06-26T20:12:00Z"
     }
   },
   "с. Великий Чернятин": {
