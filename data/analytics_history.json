@@ -181,6 +181,13 @@
       "emergency_count": 53,
       "planned_count": 52,
       "total_hours": 953.2
+    },
+    {
+      "week_end_date": "2026-12-28",
+      "total_outages": 79,
+      "emergency_count": 44,
+      "planned_count": 35,
+      "total_hours": 601.6
     }
   ]
 }
