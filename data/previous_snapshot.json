@@ -1,23 +1,5 @@
 [
   {
-    "settlement": "с. Грибенинка",
-    "type": "23.12.2026",
-    "created_date": "23.12.2026",
-    "start_datetime": "30.12.202609:00",
-    "end_datetime": "30.12.202617:00",
-    "streets": [
-      "вул. Яснозірна"
-    ],
-    "streets_detailed": [
-      {
-        "name": "вул. Яснозірна",
-        "houses": "1, 1/1"
-      }
-    ],
-    "substations": [],
-    "original_settlement": "с. Грибенинка"
-  },
-  {
     "settlement": "с. Малий Чернятин",
     "type": "01.12.2026",
     "created_date": "01.12.2026",
